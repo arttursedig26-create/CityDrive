@@ -22,11 +22,14 @@ jobs:
           apt-get install -y openjdk-17-jdk unzip curl
           echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
           SDKMANAGER_PATH="$(readlink -f "$(command -v sdkmanager)")"
-          ANDROID_SDK_ROOT="$(dirname "$(dirname "$(dirname "$SDKMANAGER_PATH")")")"
+          ANDROID_SDK_ROOT="$(cd "$(dirname "$SDKMANAGER_PATH")/../../.." && pwd)"
+          echo "Detected Android SDK: $ANDROID_SDK_ROOT"
           echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
           yes | sdkmanager --licenses || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          test -x "$ANDROID_SDK_ROOT/platform-tools/adb"
+          test -x "$ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner"
 
       - name: Install matching Godot Android export templates
         run: |
