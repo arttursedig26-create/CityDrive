@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.android"
           keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          test -s "$HOME/.android/debug.keystore"
 
       - name: Configure Godot Android SDK paths
         run: |
@@ -59,10 +60,16 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Export debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/.ci-debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
+          cp "$HOME/.android/debug.keystore" .ci-debug.keystore
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/CityDrive.apk
+          godot --headless --verbose --path . --export-debug "Android" build/CityDrive.apk
           test -s build/CityDrive.apk
+          rm -f .ci-debug.keystore
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
